@@ -4,6 +4,9 @@ import { Search, ChevronDown } from "lucide-react";
 
 export type MatchFilter = "all" | "high" | "low";
 export type SortOption = "score" | "newest" | "oldest";
+export type WorkModeFilter = "any" | "remote" | "onsite" | "hybrid";
+export type LevelFilter = "any" | "junior" | "mid" | "senior";
+export type JobTypeFilter = "any" | "fulltime" | "parttime" | "contract" | "internship";
 
 type Props = {
   search: string;
@@ -12,6 +15,12 @@ type Props = {
   onMatchFilterChange: (value: MatchFilter) => void;
   sortOption: SortOption;
   onSortOptionChange: (value: SortOption) => void;
+  workMode?: WorkModeFilter;
+  onWorkModeChange?: (value: WorkModeFilter) => void;
+  level?: LevelFilter;
+  onLevelChange?: (value: LevelFilter) => void;
+  jobType?: JobTypeFilter;
+  onJobTypeChange?: (value: JobTypeFilter) => void;
 };
 
 const MATCH_FILTER_LABELS: Record<MatchFilter, string> = {
@@ -26,6 +35,28 @@ const SORT_LABELS: Record<SortOption, string> = {
   oldest: "Oldest",
 };
 
+const WORK_MODE_LABELS: Record<WorkModeFilter, string> = {
+  any: "Any Work Mode",
+  remote: "Remote",
+  onsite: "On-site",
+  hybrid: "Hybrid",
+};
+
+const LEVEL_LABELS: Record<LevelFilter, string> = {
+  any: "Any Level",
+  junior: "Junior",
+  mid: "Mid-Level",
+  senior: "Senior",
+};
+
+const JOB_TYPE_LABELS: Record<JobTypeFilter, string> = {
+  any: "Any Type",
+  fulltime: "Full-Time",
+  parttime: "Part-Time",
+  contract: "Contract",
+  internship: "Internship",
+};
+
 export function JobFilters({
   search,
   onSearchChange,
@@ -33,10 +64,16 @@ export function JobFilters({
   onMatchFilterChange,
   sortOption,
   onSortOptionChange,
+  workMode,
+  onWorkModeChange,
+  level,
+  onLevelChange,
+  jobType,
+  onJobTypeChange,
 }: Props) {
   return (
-    <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-      <div className="relative flex-1">
+    <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:flex-wrap">
+      <div className="relative flex-1 min-w-[200px]">
         <Search
           className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-text-muted"
           aria-hidden="true"
@@ -50,7 +87,7 @@ export function JobFilters({
         />
       </div>
 
-      <div className="flex items-center gap-2">
+      <div className="flex items-center gap-2 flex-wrap">
         <div className="relative">
           <select
             value={matchFilter}
@@ -86,6 +123,66 @@ export function JobFilters({
             aria-hidden="true"
           />
         </div>
+
+        {workMode !== undefined && onWorkModeChange && (
+          <div className="relative">
+            <select
+              value={workMode}
+              onChange={(e) => onWorkModeChange(e.target.value as WorkModeFilter)}
+              className="appearance-none rounded-lg border border-border bg-surface py-2 pl-3 pr-8 text-sm font-medium text-text-primary focus:outline-none focus:ring-1 focus:ring-accent focus:border-accent cursor-pointer"
+            >
+              {(Object.keys(WORK_MODE_LABELS) as WorkModeFilter[]).map((key) => (
+                <option key={key} value={key}>
+                  {WORK_MODE_LABELS[key]}
+                </option>
+              ))}
+            </select>
+            <ChevronDown
+              className="pointer-events-none absolute right-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-text-muted"
+              aria-hidden="true"
+            />
+          </div>
+        )}
+
+        {level !== undefined && onLevelChange && (
+          <div className="relative">
+            <select
+              value={level}
+              onChange={(e) => onLevelChange(e.target.value as LevelFilter)}
+              className="appearance-none rounded-lg border border-border bg-surface py-2 pl-3 pr-8 text-sm font-medium text-text-primary focus:outline-none focus:ring-1 focus:ring-accent focus:border-accent cursor-pointer"
+            >
+              {(Object.keys(LEVEL_LABELS) as LevelFilter[]).map((key) => (
+                <option key={key} value={key}>
+                  {LEVEL_LABELS[key]}
+                </option>
+              ))}
+            </select>
+            <ChevronDown
+              className="pointer-events-none absolute right-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-text-muted"
+              aria-hidden="true"
+            />
+          </div>
+        )}
+
+        {jobType !== undefined && onJobTypeChange && (
+          <div className="relative">
+            <select
+              value={jobType}
+              onChange={(e) => onJobTypeChange(e.target.value as JobTypeFilter)}
+              className="appearance-none rounded-lg border border-border bg-surface py-2 pl-3 pr-8 text-sm font-medium text-text-primary focus:outline-none focus:ring-1 focus:ring-accent focus:border-accent cursor-pointer"
+            >
+              {(Object.keys(JOB_TYPE_LABELS) as JobTypeFilter[]).map((key) => (
+                <option key={key} value={key}>
+                  {JOB_TYPE_LABELS[key]}
+                </option>
+              ))}
+            </select>
+            <ChevronDown
+              className="pointer-events-none absolute right-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-text-muted"
+              aria-hidden="true"
+            />
+          </div>
+        )}
       </div>
     </div>
   );

@@ -107,6 +107,25 @@ export interface CompanyResearchDossier {
   sources: string[];
 }
 
+export interface Application {
+  id: string;
+  user_id: string;
+  job_id: string | null;
+  status: "applied" | "interview" | "offer" | "rejected";
+  cover_letter: string | null;
+  applied_at: string;
+  updated_at: string;
+  notes: string | null;
+}
+
+export interface ApplicationEvent {
+  id: string;
+  application_id: string;
+  event_type: string;
+  event_data: Record<string, unknown> | null;
+  created_at: string;
+}
+
 export interface AgentLog {
   id: string;
   run_id: string | null;

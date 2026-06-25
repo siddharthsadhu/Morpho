@@ -6,9 +6,9 @@ Update this file after every completed feature. Any AI agent reading this should
 
 ## Current Status
 
-**Phase:** Phase 5 — Dashboard
-**Last completed:** 16 Recent Activity — Real Data
-**Next:** 17 Analytics Charts — PostHog Data
+**Phase:** Phase 2 (RESTORATION GUIDE) — Advanced UI/UX
+**Last completed:** Phase 2.1-2.7 — Enhanced Custom Cursor, Page Transitions, Skeletons, Micro-interactions, Scroll Animations, Gesture Support, Sound Effects
+**Next:** Phase 3 (RESTORATION GUIDE) — Advanced Features: Applications DB Integration, Dark Mode, etc.
 
 ---
 
@@ -61,6 +61,16 @@ Update this file after every completed feature. Any AI agent reading this should
 - PostHog browser initialization now runs from root `instrumentation-client.ts`, backed by `lib/posthog-client.ts`, and accepts either `NEXT_PUBLIC_POSTHOG_KEY` or PostHog's setup-screen `NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN`. `NEXT_PUBLIC_POSTHOG_HOST` defaults to US Cloud when omitted.
 - PostHog server tracking is centralized in `lib/posthog-server.ts` with a typed event contract limited to the seven approved JobPilot event names.
 - Authenticated placeholder pages call `posthog.identify()` through `PostHogIdentify`, and current sign-out links call `posthog.reset()` before hitting `/api/auth/logout`.
+
+### RESTORATION GUIDE — Phase 2 Additions
+
+- **Page Transitions** (`app/providers.tsx`): AnimatePresence `mode="wait"` with `key={pathname}` for fade+slide+scale transitions. Uses project easing curve.
+- **Skeleton Components** (`components/ui/Skeleton.tsx`): `CardSkeleton`, `StatsCardSkeleton`, `TableRowSkeleton`, `ProfileFormSkeleton`, `ShimmerSkeleton` — all using `animate-pulse` and custom `animate-shimmer` keyframe.
+- **Micro-interactions**: AnimatedCheckbox uses spring-based checkmark reveal. Toggle uses `animate.x` for knob sliding (no redundant `layout`). Button has click-ripple effect scaling 0→4 with opacity fade.
+- **Custom Cursor** (`components/layout/CustomCursor.tsx`): Trail particles (max 6, sampled every 80ms), context-aware states (button/link/text/default/hidden), touch-device detection (
+`ontouchstart` check), star icon on link hover. Uses `useRef` for cursor state inside the effect to avoid listener re-creation on every state change.
+- **Animations** (`components/animations/`): `TextReveal` splits words with staggered `whileInView`. `Typewriter` types characters with blinking cursor.
+- **Hooks** (`hooks/`): `useScrollAnimation` — parallax/opacity/scale transforms with optional container ref. `useSwipe` — touch gesture detection with velocity threshold. `useSound` — lazy Audio element with mount/unmount cleanup.
 
 ---
 

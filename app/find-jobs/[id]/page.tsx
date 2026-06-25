@@ -44,7 +44,7 @@ export default async function JobDetailsPage({ params }: Props) {
     <>
       <PostHogIdentify userId={user.id} />
       <Navbar isAuthenticated />
-      <main className="mx-auto flex min-h-[calc(100vh-4rem)] max-w-[820px] flex-col gap-6 px-4 py-8 sm:px-6 lg:px-0">
+      <main id="main" className="mx-auto flex min-h-[calc(100vh-4rem)] max-w-[820px] flex-col gap-6 px-4 pb-24 py-8 sm:px-6 lg:px-0 md:pb-8">
         <JobActions applyUrl={applyUrl} company={company} showBackLink />
         <JobInfo job={job} />
         <MatchScore

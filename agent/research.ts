@@ -2,7 +2,7 @@ import { Stagehand } from "@browserbasehq/stagehand";
 import OpenAI from "openai";
 import { z } from "zod";
 
-import { bb } from "@/lib/browserbase";
+import { getBrowserbase } from "@/lib/browserbase";
 import type {
   CompanyResearchDossier,
   Job,
@@ -207,7 +207,7 @@ async function resolveHomepageUrl(
 
   try {
     for (let i = 0; i < MAX_REDIRECTS; i += 1) {
-      const response = await bb.fetchAPI.create({
+      const response = await getBrowserbase().fetchAPI.create({
         url: currentUrl,
         allowRedirects: false,
         proxies: false,
@@ -293,7 +293,7 @@ async function collectBrowserResearch(
   let stagehand: Stagehand | null = null;
 
   try {
-    const session = await bb.sessions.create({
+    const session = await getBrowserbase().sessions.create({
       projectId,
       timeout: 120,
     });

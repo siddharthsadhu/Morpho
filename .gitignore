@@ -64,3 +64,8 @@ next-env.d.ts
 memory.md
 CLAUDE.md
 
+# Test outputs
+/test-results/
+/e2e-report/
+
+

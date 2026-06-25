@@ -1,10 +1,23 @@
-import { CTASection } from "@/components/homepage/CTASection";
-import { Features } from "@/components/homepage/Features";
-import { Hero } from "@/components/homepage/Hero";
-import { HowItWorks } from "@/components/homepage/HowItWorks";
-import { SuccessStory } from "@/components/homepage/SuccessStory";
-import { Footer } from "@/components/layout/Footer";
+import dynamic from "next/dynamic";
+import { Suspense } from "react";
 import { Navbar } from "@/components/layout/Navbar";
+import { Hero } from "@/components/homepage/Hero";
+
+const HowItWorks = dynamic(() => import("@/components/homepage/HowItWorks").then((m) => ({ default: m.HowItWorks })), {
+  loading: () => <div className="h-96 animate-pulse rounded-2xl bg-surface" />,
+});
+
+const Features = dynamic(() => import("@/components/homepage/Features").then((m) => ({ default: m.Features })), {
+  loading: () => <div className="h-80 animate-pulse rounded-2xl bg-surface" />,
+});
+
+const SuccessStory = dynamic(() => import("@/components/homepage/SuccessStory").then((m) => ({ default: m.SuccessStory })), {
+  loading: () => <div className="h-64 animate-pulse rounded-2xl bg-surface" />,
+});
+
+const CTASection = dynamic(() => import("@/components/homepage/CTASection").then((m) => ({ default: m.CTASection })), {});
+
+const Footer = dynamic(() => import("@/components/layout/Footer").then((m) => ({ default: m.Footer })), {});
 
 const dividerClassName =
   "landing-divider mx-auto h-10 max-w-[1440px] border-x border-border bg-surface";
@@ -13,24 +26,34 @@ export default function HomePage() {
   return (
     <>
       <Navbar />
-      <main className="pb-0">
+      <main id="main" className="pb-0">
         <Hero />
-        <HowItWorks />
+        <Suspense fallback={<div className="h-96 animate-pulse rounded-2xl bg-surface mx-4 sm:mx-6 lg:mx-8" />}>
+          <HowItWorks />
+        </Suspense>
         <div className="px-4 sm:px-6 lg:px-8">
           <div className={dividerClassName} />
         </div>
-        <Features />
+        <Suspense fallback={<div className="h-80 animate-pulse rounded-2xl bg-surface mx-4 sm:mx-6 lg:mx-8" />}>
+          <Features />
+        </Suspense>
         <div className="px-4 sm:px-6 lg:px-8">
           <div className={dividerClassName} />
         </div>
-        <SuccessStory />
+        <Suspense fallback={<div className="h-64 animate-pulse rounded-2xl bg-surface mx-4 sm:mx-6 lg:mx-8" />}>
+          <SuccessStory />
+        </Suspense>
         <div className="px-4 sm:px-6 lg:px-8">
           <div className={dividerClassName} />
         </div>
-        <CTASection />
+        <Suspense fallback={null}>
+          <CTASection />
+        </Suspense>
       </main>
       <div className="px-4 sm:px-6 lg:px-8">
-        <Footer />
+        <Suspense fallback={null}>
+          <Footer />
+        </Suspense>
       </div>
     </>
   );
