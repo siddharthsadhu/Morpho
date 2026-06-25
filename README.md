@@ -1,8 +1,8 @@
 # Morpho
 
-Morpho is a premium, full-stack, AI-powered job search, matching, and application tracking platform. It allows users to set up a comprehensive professional profile, upload and parse their resume, discover jobs via the Adzuna API, score matches, generate tailored PDF resumes, create cover letters, and perform automated company research using cloud browsers.
+Morpho is a premium, full-stack, AI-powered job search, match, and application tracking assistant. Built with **Next.js 16**, **InsForge**, and **Redux Toolkit**, it simplifies the job hunting process by scanning multiple job boards simultaneously, evaluating role compatibility using LLM intelligence, generating tailored resumes and cover letters, and tracking application workflows.
 
-The entire interface features a state-of-the-art design with smooth animations, custom cursor effects, sound notifications, swipe gestures, a command palette, and a bottom navigation bar for mobile users.
+The application features a premium UI/UX design with smooth Framer Motion animations, custom cursor physics, global command palettes, real-time notification overlays, toggleable audio cues, and swipeable mobile bottom navigation.
 
 ---
 
@@ -19,29 +19,27 @@ The entire interface features a state-of-the-art design with smooth animations, 
 
 ## ✨ Features
 
-* **Premium UI/UX Animations**: Custom cursor trail, interactive button magnetics, scroll progress indicators, and text reveal effects powered by Framer Motion.
-* **Onboarding & Resume Extraction**: Automatically extracts profile details (skills, experiences, education) from an uploaded resume PDF using LLM intelligence.
-* **Job Discovery (Adzuna)**: Fetches live job listings from the Adzuna API based on search queries and target locations.
-* **AI Match Scoring**: Ranks job listings from 0-100 against candidate profiles, outputting matching skills, missing skills, and detailed matching rationale.
-* **Company Research Agent**: Uses a headless cloud browser (Browserbase) and AI web control (Stagehand) to crawl company pages and build a structured dossier (tech stack, values, and interview prep).
-* **Cover Letter Generator**: Tailors cover letters to specific job descriptions with options for tone (formal, enthusiastic, conversational).
-* **PDF Resume Generation**: Produces a clean, print-ready PDF resume directly from the user's updated profile.
-* **Command Palette**: Global search shortcut (`Ctrl+K` or `Cmd+K`) to search jobs and navigate settings instantly.
-* **Notification Center**: Real-time alerts and logs showing agent progress during company research.
-* **Mobile Enhancements**: Dedicated bottom navigation bar and touch-based swipe gestures.
-* **Sound Effects**: Immersive, toggleable UI audio feedback for user interactions and notifications.
+* **Multi-Board Job Search**: Simultaneously scans 8 job boards to retrieve relevant listings based on user titles and location constraints.
+* **AI Match Scoring**: Automatically computes a compatibility score (0-100) against your candidate profile, identifying matching skills, missing skill gaps, and generating matching reasons.
+* **Interactive Profile & Onboarding**: Automatically extracts skills, experience levels, and history from uploaded resume PDFs using LLM-driven parsing.
+* **Resume PDF Generation**: Instantly renders clean, professional, print-ready PDF resumes directly from your saved profile data.
+* **Tailored Cover Letter Generator**: Creates context-aware cover letters customized to specific job descriptions with tone selection options (formal, enthusiastic, conversational).
+* **Application Tracker**: Full workflow dashboard to manage application statuses (`applied`, `interview`, `offer`, `rejected`), log interview notes, and track milestones.
+* **Premium UX/UI Details**: 
+  * Spring-animated custom cursor system that reacts dynamically to clicks and hovers.
+  * Global Command Palette (`Ctrl+K` / `Cmd+K`) for fast keyboard navigation.
+  * Real-time Notification Center to track background tasks.
+  * Responsive mobile bottom nav and touch-based swipe gestures.
+  * Interactive 3D Spline scene and animated floating glowing orbs.
+  * Toggleable audio feedback for system events and buttons.
 
 ---
 
 ## ⚙️ Tech Stack
 
 * **Framework**: Next.js 16 (App Router)
-* **Backend (BaaS)**: InsForge (Database, Auth, File Storage, Real-time)
-* **State Management**: Redux Toolkit
-* **Automation**: Browserbase (Cloud Browser) & Stagehand (AI Browser Automation)
-* **Intelligence**: OpenAI SDK (compatible with Gemini and GPT endpoints)
-* **Analytics**: PostHog
-* **PDF Engine**: `@react-pdf/renderer`
+* **Backend**: InsForge (PostgreSQL database, authentication, file storage, and real-time triggers)
+* **State Management**: Redux Toolkit (global UI state, searches, and audio settings)
 * **Styling**: Tailwind CSS & Framer Motion (`motion/react`)
 * **Testing**: Vitest (Unit/Integration) & Playwright (End-to-End)
 
@@ -61,7 +59,7 @@ npm install
 ```
 
 ### 3. Setup Environment Variables
-Create a `.env.local` file in the root of the project and define your keys (see [Environment Variables](#%EF%B8%8F-environment-variables) below).
+Create a `.env.local` file in the root of the project and add the keys from your `.env.example`.
 
 ### 4. Run the Development Server
 ```bash
@@ -87,11 +85,7 @@ OPENAI_API_KEY=your-openai-api-key
 # OR Gemini API Key if using Gemini OpenAI-compatible gateway:
 GEMINI_API_KEY=your-gemini-api-key
 
-# Browserbase & Stagehand (for company research agent)
-BROWSERBASE_API_KEY=your-browserbase-api-key
-BROWSERBASE_PROJECT_ID=your-browserbase-project-id
-
-# Job Search
+# Job Search Credentials
 ADZUNA_APP_ID=your-adzuna-app-id
 ADZUNA_APP_KEY=your-adzuna-app-key
 ```
@@ -100,9 +94,9 @@ ADZUNA_APP_KEY=your-adzuna-app-key
 
 ## 🧪 Testing
 
-The codebase has full test coverage across unit, integration, and E2E suites.
+The codebase includes comprehensive unit, integration, and E2E test coverage.
 
-### Run Unit and Integration Tests (Vitest)
+### Run Unit & Integration Tests (Vitest)
 ```bash
 npm run test
 ```
@@ -118,10 +112,10 @@ npx playwright test
 
 ```
 /
-├── app/                  # Next.js pages & API routes
-├── components/           # UI elements & layout sections
-├── hooks/                # Custom React hooks (swipe, sound, keyboard, etc.)
-├── lib/                  # Configurations & client initialization helpers
+├── app/                  # Next.js pages, layouts, and API routes
+├── components/           # Reusable UI, animations, and layout modules
+├── hooks/                # Custom React hooks (sound, swipe, keyboard, etc.)
+├── lib/                  # Initialization helpers, utils, and clients
 ├── migrations/           # Database schema migrations
 ├── store/                # Redux state configuration
 ├── __tests__/            # Vitest unit test suites
