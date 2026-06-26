@@ -29,22 +29,27 @@ function SkillBadge({ skill, type }: { skill: string; type: "matched" | "missing
 
 function DimensionBar({ label, value }: { label: string; value: number | null | undefined }) {
   const v = value ?? 0;
-  const color = v >= 70 ? "bg-success" : v >= 50 ? "bg-warning" : "bg-error/80";
+  const hasValue = value != null;
+  const color = hasValue ? (v >= 70 ? "bg-success" : v >= 50 ? "bg-warning" : "bg-error/80") : "bg-border-light";
+  const width = hasValue ? `${v}%` : "0%";
   return (
     <div>
       <div className="mb-1 flex items-center justify-between">
         <span className="text-xs font-medium text-text-secondary">{label}</span>
-        <span className="text-xs font-semibold tabular-nums text-text-primary">{value ?? "—"}{value !== null && <span className="text-text-muted">%</span>}</span>
+        <span className="text-xs font-semibold tabular-nums text-text-primary">{hasValue ? `${value}%` : "N/A"}</span>
       </div>
       <div className="h-1.5 overflow-hidden rounded-full bg-border-light">
-        <div className={`h-full rounded-full transition-all ${color}`} style={{ width: `${v}%` }} />
+        <div className={`h-full rounded-full transition-all ${color}`} style={{ width: width }} />
       </div>
     </div>
   );
 }
 
 export function MatchScore({ matchReason, matchedSkills, missingSkills, matchScore, skillsScore, levelScore, locationScore, compScore, redFlags, legitimacy }: Props) {
-  const hasDimensions = skillsScore !== null || levelScore !== null || locationScore !== null || compScore !== null;
+  const hasDimensions = (skillsScore != null && skillsScore > 0) || 
+                       (levelScore != null && levelScore > 0) || 
+                       (locationScore != null && locationScore > 0) || 
+                       (compScore != null && compScore > 0);
 
   return (
     <>
@@ -68,8 +73,11 @@ export function MatchScore({ matchReason, matchedSkills, missingSkills, matchSco
             <DimensionBar label="Level fit" value={levelScore} />
             <DimensionBar label="Location fit" value={locationScore} />
             <DimensionBar label="Compensation" value={compScore} />
+            {!hasDimensions && (
+              <p className="col-span-full text-xs text-text-muted">Detailed breakdown not available for this role.</p>
+            )}
           </motion.div>
-          {matchScore !== null && (
+          {matchScore != null && (
             <motion.p initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }} className="mt-4 text-xs text-text-muted">
               Overall score: <span className="font-semibold tabular-nums text-text-primary">{matchScore}%</span> (weighted: 35% skills + 30% level + 25% location + 10% comp)
             </motion.p>

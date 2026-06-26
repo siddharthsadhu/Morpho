@@ -63,9 +63,21 @@ next-env.d.ts
 .posthog-events.json
 memory.md
 CLAUDE.md
+My_Resume.pdf
+
 
 # Test outputs
 /test-results/
 /e2e-report/
+
+# Windows reserved device names (causes Turbopack crashes)
+nul
+CON
+PRN
+AUX
+COM1
+COM2
+LPT1
+LPT2
 
 

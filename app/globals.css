@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "Inter", sans-serif;
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 
   --color-background: #f6f7fb;
   --color-surface: #ffffff;
@@ -49,9 +49,13 @@
 
   --color-warning: #ff8904;
   --color-warning-foreground: #ffffff;
+  --color-warning-light: #fff3cd;
+  --color-warning-lightest: #fffbe6;
 
   --color-error: #ef4444;
   --color-error-foreground: #ffffff;
+  --color-error-light: #fecaca;
+  --color-error-lightest: #fef2f2;
 
   --color-linkedin: #0a66c2;
   --color-linkedin-light: #dce6f1;
@@ -101,9 +105,19 @@
 
   --color-success-light: rgba(16, 185, 129, 0.15);
   --color-success-lightest: rgba(16, 185, 129, 0.08);
+  --color-success-foreground: #6ee7b7;
 
   --color-info-light: rgba(97, 168, 255, 0.15);
   --color-info-lightest: rgba(97, 168, 255, 0.08);
+  --color-info-foreground: #93c5fd;
+
+  --color-warning-light: rgba(255, 137, 4, 0.15);
+  --color-warning-lightest: rgba(255, 137, 4, 0.08);
+  --color-warning-foreground: #fcd34d;
+
+  --color-error-light: rgba(239, 68, 68, 0.15);
+  --color-error-lightest: rgba(239, 68, 68, 0.08);
+  --color-error-foreground: #fca5a5;
 
   --color-overlay: #000000;
   --color-overlay-dark: #0f172a;

@@ -46,7 +46,10 @@ export async function POST(_req: NextRequest): Promise<NextResponse> {
     }
 
     // Generate polished resume content with GPT-4o
-    const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY! });
+    const openai = new OpenAI({
+      apiKey: process.env.GEMINI_API_KEY!,
+      baseURL: "https://generativelanguage.googleapis.com/v1beta/openai/",
+    });
 
     const profileContext = JSON.stringify({
       full_name: profile.full_name,
@@ -61,7 +64,7 @@ export async function POST(_req: NextRequest): Promise<NextResponse> {
     });
 
     const response = await openai.chat.completions.create({
-      model: "gpt-4o",
+      model: "gemini-2.5-flash",
       response_format: { type: "json_object" },
       temperature: 0.7,
       max_tokens: 1000,

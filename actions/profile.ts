@@ -254,22 +254,106 @@ export async function extractProfile(): Promise<{
       };
     }
 
-    const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY! });
+    const openai = new OpenAI({
+      apiKey: process.env.GEMINI_API_KEY!,
+      baseURL: "https://generativelanguage.googleapis.com/v1beta/openai/",
+    });
 
-    const response = await openai.chat.completions.create({
-      model: "gpt-4o",
-      response_format: { type: "json_object" },
-      temperature: 0.3,
-      max_tokens: 800,
-      messages: [
-        {
-          role: "system",
-          content:
-            "You are a resume parser. Extract structured profile data from the resume text and return only valid JSON matching the exact schema provided. Use null for missing fields. Arrays must always be arrays (never null). experience_level must be one of: Junior, Mid-Level, Senior, Lead, Manager, Director, Executive — pick the closest match or null.",
-        },
-        {
-          role: "user",
-          content: `Extract profile data from this resume and return JSON with this exact shape:
+    // Retry with exponential backoff for rate limits
+    let lastError: Error | null = null;
+    let extracted: ExtractedProfile | null = null;
+
+    for (let attempt = 0; attempt < 3; attempt++) {
+      try {
+        if (attempt > 0) {
+          const delay = Math.min(1000 * Math.pow(2, attempt), 8000);
+          await new Promise((resolve) => setTimeout(resolve, delay));
+        }
+
+        const response = await openai.chat.completions.create({
+          model: "gemini-2.5-pro",
+          response_format: { type: "json_object" },
+          temperature: 0.1,
+          max_tokens: 4000,
+          messages: [
+            {
+              role: "system",
+              content:
+                "You are an expert resume parser with 15 years of HR tech experience. Extract structured profile data from resumes with high precision.",
+            },
+            {
+              role: "user",
+              content: `Extract profile data from this resume and return ONLY valid JSON. Follow these rules strictly:
+
+FULL NAME:
+- Extract the person's full legal name as shown at the top of the resume.
+- If multiple names appear, use the first/boldest one.
+
+PHONE:
+- Extract phone number in standard format. Include country code if visible.
+- Set to null only if absolutely no phone number appears anywhere.
+
+LOCATION:
+- Extract city, state/province, and country as a single string.
+- Example: "San Francisco, CA" or "Bangalore, India"
+
+CURRENT TITLE:
+- Look at the LATEST/MOST RECENT job title from the work experience section.
+- If no work experience, look at the summary line or header.
+- Be specific: "Senior Frontend Engineer" not just "Engineer"
+
+EXPERIENCE LEVEL:
+- Pick exactly one: Junior | Mid-Level | Senior | Lead | Manager | Director | Executive
+- Students/interns/trainees → Junior
+- 0-2 years → Junior
+- 3-5 years → Mid-Level
+- 6-9 years → Senior
+- 10+ years or "Lead" or "Head of" in title → Lead or Manager
+- VP, Director, C-level → Director or Executive
+
+YEARS OF EXPERIENCE:
+- Calculate precisely from work experience start/end dates.
+- Sum up all work periods (exclude gaps of 6+ months).
+- Round to the nearest whole number.
+- If no work experience or dates, estimate from earliest start to present.
+
+SKILLS:
+- Extract EVERY technical skill mentioned ANYWHERE in the resume.
+- Include: programming languages, frameworks, libraries, tools, platforms, databases, cloud services, design tools, methodologies, soft skills.
+- Do NOT include general words like "teamwork" or "leadership" unless they appear in a skills section.
+- Deduplicate (same skill shouldn't appear twice).
+- Sort by relevance (most prominent skills first).
+
+INDUSTRIES:
+- Infer from company names, project descriptions, and technologies used.
+- Examples: EdTech, FinTech, Healthcare, SaaS, E-commerce, AI/ML, DevOps, Cybersecurity, Gaming, Enterprise
+- Suggest 2-4 industries at most.
+
+WORK EXPERIENCE:
+- Extract EVERY work experience entry completely.
+- For each entry: company name, job title, start date (month year), end date (month year or null if current), is_current boolean, responsibilities (full description).
+- Preserve the exact wording from the resume for responsibilities.
+
+EDUCATION:
+- If MULTIPLE education entries exist, pick the HIGHEST level.
+- Example priority: PhD > Masters > Bachelors/B.Tech > Diploma > High School.
+- Extract degree name, field of study, institution name, graduation year.
+- Ignore secondary/high school if higher education exists.
+
+JOB TITLES SEEKING:
+- If explicitly stated in the resume objective/summary, use those.
+- If not stated, suggest 2-3 relevant titles based on skills and experience.
+- Example: ["Senior Frontend Engineer", "Full Stack Developer", "UI Engineer"]
+
+LINKEDIN URL:
+- Look for linkedin.com/in/... URLs specifically.
+- If only the word "LinkedIn" appears without a URL, set to null.
+
+PORTFOLIO URL:
+- Look for github.com/... , portfolio URLs, personal websites.
+- If only "github" appears without a URL, set to null.
+
+Return JSON with this exact shape:
 {
   "full_name": string | null,
   "phone": string | null,
@@ -287,17 +371,95 @@ export async function extractProfile(): Promise<{
 }
 
 Resume text:
-${extractedText.slice(0, 6000)}`,
-        },
-      ],
-    });
+${extractedText.slice(0, 8000)}`,
+            },
+          ],
+        });
 
-    const raw = response.choices[0].message.content;
-    if (!raw) {
-      return { success: false, error: "AI returned an empty response." };
+        const raw = response.choices[0].message.content;
+        if (!raw) {
+          throw new Error("AI returned an empty response.");
+        }
+
+        extracted = JSON.parse(raw) as ExtractedProfile;
+
+        // Validate the response has the expected structure
+        if (!extracted || typeof extracted !== "object") {
+          throw new Error("AI returned invalid JSON structure.");
+        }
+
+        // Ensure arrays are arrays
+        if (!Array.isArray(extracted.skills)) extracted.skills = [];
+        if (!Array.isArray(extracted.industries)) extracted.industries = [];
+        if (!Array.isArray(extracted.job_titles_seeking)) extracted.job_titles_seeking = [];
+        if (!Array.isArray(extracted.work_experience)) extracted.work_experience = [];
+        if (!extracted.education || typeof extracted.education !== "object") {
+          extracted.education = { degree: null, field: null, institution: null, graduation_year: null };
+        }
+
+        // Success — break out of retry loop
+        break;
+      } catch (error) {
+        lastError = error instanceof Error ? error : new Error(String(error));
+
+        // Detect quota-exhaustion (Gemini free tier) or rate-limit errors
+        const isQuotaError =
+          (typeof error === "object" && error !== null && "status" in error && (error as Record<string, unknown>).status === 429) ||
+          lastError.message.includes("quota") ||
+          lastError.message.includes("RESOURCE_EXHAUSTED") ||
+          lastError.message.includes("free_tier") ||
+          lastError.message.includes("exceeded your current quota");
+
+        const isRetryable =
+          lastError.message.includes("429") ||
+          lastError.message.includes("Too Many Requests") ||
+          lastError.message.includes("rate_limit") ||
+          lastError.message.includes("timeout") ||
+          lastError.message.includes("empty response") ||
+          lastError.message.includes("invalid JSON") ||
+          lastError.message.includes("Unexpected") ||
+          lastError.message.includes("JSON") ||
+          lastError.message.includes("position");
+
+        // Quota errors are permanent — don't retry, show actionable message
+        if (isQuotaError) {
+          console.error(
+            "[actions/profile] AI quota exceeded. The Gemini API free tier has been exhausted.",
+            lastError,
+          );
+          return {
+            success: false,
+            error:
+              "Profile extraction is unavailable because the AI service quota has been exceeded. " +
+              "Please add a billing account at https://console.cloud.google.com/apis/credentials " +
+              "or try again later (quotas reset daily).",
+          };
+        }
+
+        if (isRetryable && attempt < 2) {
+          console.warn(
+            `[actions/profile] AI extraction attempt ${attempt + 1} failed, retrying...`,
+          );
+          continue;
+        }
+
+        // Not retryable or exhausted retries
+        console.error("[actions/profile] extraction failed after retries", lastError);
+        return {
+          success: false,
+          error:
+            lastError.message === "AI returned an empty response."
+              ? "The AI could not read your resume. Try uploading it again."
+              : lastError.message.includes("invalid JSON")
+                ? "The AI returned an unexpected format. Try again."
+                : `Profile extraction failed: ${lastError.message}`,
+        };
+      }
     }
 
-    const extracted = JSON.parse(raw) as ExtractedProfile;
+    if (!extracted) {
+      return { success: false, error: "Failed to extract profile after multiple attempts." };
+    }
 
     return { success: true, data: extracted };
   } catch (error) {

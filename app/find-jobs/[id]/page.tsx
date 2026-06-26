@@ -1,13 +1,11 @@
 export const dynamic = "force-dynamic";
 
+import Link from "next/link";
 import { notFound } from "next/navigation";
+import { ArrowLeft } from "lucide-react";
 
 import { PostHogIdentify } from "@/components/analytics/PostHogIdentify";
-import { CompanyResearch } from "@/components/job-details/CompanyResearch";
-import { JobActions } from "@/components/job-details/JobActions";
-import { JobDescription } from "@/components/job-details/JobDescription";
-import { JobInfo } from "@/components/job-details/JobInfo";
-import { MatchScore } from "@/components/job-details/MatchScore";
+import { JobDetailsClient } from "@/components/job-details/JobDetailsClient";
 import { Navbar } from "@/components/layout/Navbar";
 import { requireUser } from "@/lib/auth";
 import { createInsforgeServer } from "@/lib/insforge-server";
@@ -44,28 +42,15 @@ export default async function JobDetailsPage({ params }: Props) {
     <>
       <PostHogIdentify userId={user.id} />
       <Navbar isAuthenticated />
-      <main id="main" className="mx-auto flex min-h-[calc(100vh-4rem)] max-w-[820px] flex-col gap-6 px-4 pb-24 py-8 sm:px-6 lg:px-0 md:pb-8">
-        <JobActions applyUrl={applyUrl} company={company} showBackLink />
-        <JobInfo job={job} />
-        <MatchScore
-          matchReason={job.match_reason}
-          matchedSkills={job.matched_skills}
-          missingSkills={job.missing_skills}
-        />
-        <JobDescription
-          aboutRole={job.about_role}
-          responsibilities={job.responsibilities}
-          requirements={job.requirements}
-          niceToHave={job.nice_to_have}
-          benefits={job.benefits}
-          sourceUrl={applyUrl}
-        />
-        <CompanyResearch
-          company={company}
-          jobId={job.id}
-          research={job.company_research}
-        />
-        <JobActions applyUrl={applyUrl} company={company} showApplyButton />
+      <main id="main" className="mx-auto min-h-[calc(100vh-4rem)] max-w-[820px] px-4 pb-24 py-8 sm:px-6 lg:px-0 md:pb-8">
+        <Link
+          href="/find-jobs"
+          className="mb-6 inline-flex items-center gap-2 text-sm font-medium text-text-secondary transition-colors hover:text-text-primary"
+        >
+          <ArrowLeft className="h-4 w-4" />
+          Back to Jobs
+        </Link>
+        <JobDetailsClient job={job} company={company} applyUrl={applyUrl} />
       </main>
     </>
   );

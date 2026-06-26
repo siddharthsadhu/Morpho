@@ -18,26 +18,20 @@ vi.mock("next/navigation", () => ({
 
 // Mock next/image — destructure Next.js‑specific props to avoid DOM warnings
 vi.mock("next/image", () => ({
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   default: ({ src, alt, priority, fill, sizes, quality, ...props }: Record<string, unknown>) => {
-    const NextImage = "img";
-    return <NextImage src={src as string} alt={alt as string} {...props} />;
+    const NextImage = "img" as any;
+    return <NextImage src={src as string} alt={alt as string} {...(props as any)} />;
   },
 }));
 
 // Mock next/link
 vi.mock("next/link", () => ({
-  default: ({
-    children,
-    href,
-    ...props
-  }: {
-    children: React.ReactNode;
-    href: string;
-    [key: string]: unknown;
-  }) => {
-    const Link = "a";
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  default: ({ children, href, ...props }: { children: React.ReactNode; href: string; [key: string]: unknown }) => {
+    const Link = "a" as any;
     return (
-      <Link href={href} {...props}>
+      <Link href={href} {...(props as any)}>
         {children}
       </Link>
     );
@@ -57,9 +51,10 @@ vi.mock("next-themes", () => ({
 
 // Mock motion/react — simplified, no actual import
 vi.mock("motion/react", () => {
-  function createMotionTag(tag: string) {
+  function createMotionTag(_tag: string) {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     return ({ children, ...props }: { children?: React.ReactNode; [key: string]: unknown }) => {
-      const Tag = tag;
+      const Tag = _tag as any;
       // Filter out motion-specific props to avoid React warnings
       const filtered: Record<string, unknown> = {};
       for (const [key, val] of Object.entries(props)) {
@@ -67,7 +62,7 @@ vi.mock("motion/react", () => {
           filtered[key] = val;
         }
       }
-      return <Tag {...filtered}>{children}</Tag>;
+      return <Tag {...(filtered as any)}>{children}</Tag>;
     };
   }
   return {

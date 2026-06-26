@@ -1,4 +1,4 @@
-export const MATCH_THRESHOLD = 70;
+export const MATCH_THRESHOLD = 60;
 
 export function getMatchScoreColor(score: number): string {
   if (score >= 80) return "bg-success";
@@ -14,6 +14,21 @@ export function getMatchScoreTextColor(score: number): string {
 
 export function formatSalary(salary: string | null): string {
   return salary ?? "—";
+}
+
+/**
+ * Normalize job_type from various source formats ("Full Time", "full_time",
+ * "Full-Time", "fulltime", "Part Time", etc.) to a canonical set.
+ * Returns null if no known type is detected.
+ */
+export function normalizeJobType(raw: string | null): string | null {
+  if (!raw) return null;
+  const lower = raw.toLowerCase().replace(/[\s_-]/g, "");
+  if (lower.includes("full")) return "fulltime";
+  if (lower.includes("part")) return "parttime";
+  if (lower.includes("contract")) return "contract";
+  if (lower.includes("intern")) return "internship";
+  return null;
 }
 
 export function formatDate(dateString: string): string {

@@ -240,7 +240,7 @@ export function ProfileForm({ profile, formRef }: Props) {
               </motion.div>
               <motion.div whileHover={{ y: -2 }} transition={{ type: "spring", stiffness: 300, damping: 20 }}>
                 <FormLabel>Years of Experience</FormLabel>
-                <FormInput type="number" placeholder="4" value={yearsExperience} onChange={(v) => { if (v === "" || /^d+$/.test(v)) setYearsExperience(v); }} />
+                <FormInput type="number" placeholder="4" value={yearsExperience} onChange={(v) => { if (v === "" || /^\d+$/.test(v)) setYearsExperience(v); }} />
               </motion.div>
               <motion.div className="sm:col-span-2" whileHover={{ y: -2 }} transition={{ type: "spring", stiffness: 300, damping: 20 }}>
                 <FormLabel>Skills</FormLabel>

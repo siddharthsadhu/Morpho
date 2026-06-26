@@ -20,9 +20,6 @@ export function ResumeSection({ existingResumeUrl, onExtracted }: Props) {
   const [extractError, setExtractError] = useState<string | null>(null);
   const [extractSuccess, setExtractSuccess] = useState(false);
   const [isExtracting, startExtractTransition] = useTransition();
-  const [generateError, setGenerateError] = useState<string | null>(null);
-  const [generateSuccess, setGenerateSuccess] = useState(false);
-  const [isGenerating, startGenerateTransition] = useTransition();
 
   const hasResume = !!(existingResumeUrl || fileName);
 
@@ -36,25 +33,6 @@ export function ResumeSection({ existingResumeUrl, onExtracted }: Props) {
         setExtractSuccess(true);
       } else {
         setExtractError(result.error ?? "Extraction failed");
-      }
-    });
-  }
-
-  function handleGenerate() {
-    setGenerateError(null);
-    setGenerateSuccess(false);
-    startGenerateTransition(async () => {
-      try {
-        const res = await fetch("/api/resume/generate", { method: "POST" });
-        const json = (await res.json()) as { success: boolean; error?: string };
-        if (json.success) {
-          setGenerateSuccess(true);
-          window.open("/api/resume/download", "_blank");
-        } else {
-          setGenerateError(json.error ?? "Generation failed");
-        }
-      } catch {
-        setGenerateError("Generation failed");
       }
     });
   }
@@ -108,8 +86,7 @@ export function ResumeSection({ existingResumeUrl, onExtracted }: Props) {
     <section className="rounded-2xl border border-border bg-surface p-6 shadow-card">
       <h2 className="text-base font-semibold text-text-primary">Resume</h2>
       <p className="mt-0.5 text-sm text-text-secondary">
-        Upload an existing resume to auto fill the profile, or generate a new
-        detailed one from your details below.
+        Upload your resume (PDF) and we&apos;ll auto-fill the profile fields below.
       </p>
 
       <div
@@ -241,49 +218,6 @@ export function ResumeSection({ existingResumeUrl, onExtracted }: Props) {
           <p className="text-sm text-success">
             Profile fields filled in. Review and save below.
           </p>
-        )}
-
-        <div className="flex items-center justify-between gap-4">
-          <p className="text-xs text-text-muted">
-            Need a fresh document based on the info fields below?
-          </p>
-          <button
-            type="button"
-            disabled={isGenerating}
-            onClick={handleGenerate}
-            className="flex items-center gap-2 rounded-lg border border-border bg-surface px-4 py-2 text-sm font-medium text-text-primary transition-colors hover:bg-surface-secondary disabled:opacity-60"
-          >
-            <svg
-              width="16"
-              height="16"
-              viewBox="0 0 16 16"
-              fill="none"
-              aria-hidden="true"
-            >
-              <path
-                d="M2 8C2 4.68629 4.68629 2 8 2C9.6 2 11.05 2.65 12.1 3.7L13.5 5H11.5"
-                stroke="currentColor"
-                strokeWidth="1.5"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-              <path
-                d="M14 8C14 11.3137 11.3137 14 8 14C6.4 14 4.95 13.35 3.9 12.3L2.5 11H4.5"
-                stroke="currentColor"
-                strokeWidth="1.5"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
-            {isGenerating ? "Generating..." : "Generate Resume from Profile"}
-          </button>
-        </div>
-
-        {generateError && (
-          <p className="text-sm text-error">{generateError}</p>
-        )}
-        {generateSuccess && (
-          <p className="text-sm text-success">Resume generated and downloaded.</p>
         )}
       </div>
     </section>

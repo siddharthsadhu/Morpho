@@ -7,7 +7,7 @@ export function useKeyboard(key: string, callback: () => void, deps: unknown[] =
     const handler = (e: KeyboardEvent) => {
       if (e.key === key && !e.metaKey && !e.ctrlKey && !e.altKey) {
         const target = e.target as HTMLElement;
-        if (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.getAttribute("contenteditable")) {
+        if (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.isContentEditable) {
           return;
         }
         e.preventDefault();

@@ -8,6 +8,10 @@ type Props = {
   avgMatchRate: number;
   companiesResearched: number;
   jobsThisWeek: number;
+  totalApplications?: number;
+  conversionRate?: number;
+  interviewCount?: number;
+  offerCount?: number;
 };
 
 type StatCard = {
@@ -21,12 +25,16 @@ export function StatsBar({
   avgMatchRate,
   companiesResearched,
   jobsThisWeek,
+  totalApplications = 0,
+  conversionRate = 0,
+  interviewCount = 0,
+  offerCount = 0,
 }: Props) {
   const stats: StatCard[] = [
     { label: "Total Jobs Found", value: String(totalJobs), trendLabel: "vs last week" },
     { label: "Avg. Match Rate", value: `${avgMatchRate}%`, trendLabel: "vs last week" },
-    { label: "Companies Researched", value: String(companiesResearched), trendLabel: "Total researched" },
-    { label: "Jobs This Week", value: String(jobsThisWeek), trendLabel: "New this week" },
+    { label: "Total Tracked", value: String(totalApplications), trendLabel: `${interviewCount} in interview` },
+    { label: "Conv. Rate", value: `${conversionRate}%`, trendLabel: `${offerCount} offers` },
   ];
 
   return (

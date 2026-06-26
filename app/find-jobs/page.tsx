@@ -18,7 +18,16 @@ export default async function FindJobsPage() {
     .order("match_score", { ascending: false, nullsFirst: false })
     .range(0, 19);
 
-  const initialJobs = (jobs as Job[] | null) ?? [];
+  // Deduplicate by title + company (matches the API route behavior)
+  const rawJobs = (jobs as Job[] | null) ?? [];
+  const seen = new Set<string>();
+  const initialJobs: Job[] = [];
+  for (const job of rawJobs) {
+    const key = `${(job.title ?? "").toLowerCase()}|${(job.company ?? "").toLowerCase()}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    initialJobs.push(job);
+  }
   const initialTotalCount = count ?? 0;
 
   return (

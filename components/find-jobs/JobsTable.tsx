@@ -26,17 +26,34 @@ function MatchScoreBar({ score }: { score: number }) {
   );
 }
 
+const SOURCE_LABELS: Record<string, string> = {
+  search: "Search",
+  url: "URL",
+  arbeitnow: "Arbeitnow",
+  remoteok: "RemoteOK",
+  jobicy: "Jobicy",
+  himalayas: "Himalayas",
+  remotive: "Remotive",
+  linkedin: "LinkedIn",
+  aidevjobs: "AI Dev Jobs",
+  jobdatalake: "JobDataLake",
+  adzuna: "Adzuna",
+};
+
 function SourceBadge({ source }: { source: string }) {
-  if (source === "search") {
+  const label = SOURCE_LABELS[source] ?? source;
+  const isSearch = source === "search";
+
+  if (isSearch) {
     return (
       <span className="inline-flex items-center rounded-full bg-accent-light px-2 py-0.5 text-xs font-medium text-accent">
-        Search
+        {label}
       </span>
     );
   }
   return (
     <span className="inline-flex items-center rounded-full bg-surface-secondary px-2 py-0.5 text-xs font-medium text-text-secondary">
-      URL
+      {label}
     </span>
   );
 }

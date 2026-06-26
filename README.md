@@ -1,123 +1,134 @@
-# Morpho
+# 🦋 Morpho
 
-Morpho is a premium, full-stack, AI-powered job search, match, and application tracking assistant. Built with **Next.js 16**, **InsForge**, and **Redux Toolkit**, it simplifies the job hunting process by scanning multiple job boards simultaneously, evaluating role compatibility using LLM intelligence, generating tailored resumes and cover letters, and tracking application workflows.
+**AI-powered job search assistant** — finds roles across 9+ job boards, scores them against your profile, researches companies, and generates cover letters.
 
-The application features a premium UI/UX design with smooth Framer Motion animations, custom cursor physics, global command palettes, real-time notification overlays, toggleable audio cues, and swipeable mobile bottom navigation.
+![Morpho Screenshot]()
 
----
+> Built with Next.js 16, InsForge BaaS, and Gemini AI.
 
-## 📋 Table of Contents
+## Features
 
-1. ✨ [Features](#-features)
-2. ⚙️ [Tech Stack](#%EF%B8%8F-tech-stack)
-3. 🤸 [Quick Start](#-quick-start)
-4. ⚙️ [Environment Variables](#%EF%B8%8F-environment-variables)
-5. 🧪 [Testing](#-testing)
-6. 📁 [Folder Structure](#-folder-structure)
+- 🔍 **Multi-source job search** — Queries 9 job boards in parallel (LinkedIn, RemoteOK, Arbeitnow, and more)
+- 🎯 **AI job scoring** — Each job is scored 0-100 against your profile with detailed match reasons
+- 🏢 **Company research** — Automated web scraping + AI synthesis of company culture, tech stack, and interview prep
+- ✍️ **Cover letter generation** — Tailored cover letters with tone selection (Professional, Conversational, Enthusiastic, Concise)
+- 📋 **Application tracking** — Pipeline management with status tracking (Applied → Interview → Offer → Rejected)
+- 📊 **Dashboard & analytics** — Match distribution, activity charts, application funnel
+- 📄 **Resume management** — Upload, AI extract profile data, generate polished PDF
+- 🔔 **Notifications** — Real-time updates for new matches and application changes
+- 🌙 **Dark mode** — Light/dark/system theme with smooth transitions
 
----
+## Quick Start
 
-## ✨ Features
-
-* **Multi-Board Job Search**: Simultaneously scans 8 job boards to retrieve relevant listings based on user titles and location constraints.
-* **AI Match Scoring**: Automatically computes a compatibility score (0-100) against your candidate profile, identifying matching skills, missing skill gaps, and generating matching reasons.
-* **Interactive Profile & Onboarding**: Automatically extracts skills, experience levels, and history from uploaded resume PDFs using LLM-driven parsing.
-* **Resume PDF Generation**: Instantly renders clean, professional, print-ready PDF resumes directly from your saved profile data.
-* **Tailored Cover Letter Generator**: Creates context-aware cover letters customized to specific job descriptions with tone selection options (formal, enthusiastic, conversational).
-* **Application Tracker**: Full workflow dashboard to manage application statuses (`applied`, `interview`, `offer`, `rejected`), log interview notes, and track milestones.
-* **Premium UX/UI Details**: 
-  * Spring-animated custom cursor system that reacts dynamically to clicks and hovers.
-  * Global Command Palette (`Ctrl+K` / `Cmd+K`) for fast keyboard navigation.
-  * Real-time Notification Center to track background tasks.
-  * Responsive mobile bottom nav and touch-based swipe gestures.
-  * Interactive 3D Spline scene and animated floating glowing orbs.
-  * Toggleable audio feedback for system events and buttons.
-
----
-
-## ⚙️ Tech Stack
-
-* **Framework**: Next.js 16 (App Router)
-* **Backend**: InsForge (PostgreSQL database, authentication, file storage, and real-time triggers)
-* **State Management**: Redux Toolkit (global UI state, searches, and audio settings)
-* **Styling**: Tailwind CSS & Framer Motion (`motion/react`)
-* **Testing**: Vitest (Unit/Integration) & Playwright (End-to-End)
-
----
-
-## 🤸 Quick Start
-
-### 1. Clone the Repository
 ```bash
-git clone https://github.com/siddharthsadhu/Morpho.git
-cd Morpho
-```
+# Clone the repository
+git clone <repository-url>
+cd morpho
 
-### 2. Install Dependencies
-```bash
+# Install dependencies
 npm install
-```
 
-### 3. Setup Environment Variables
-Create a `.env.local` file in the root of the project and add the keys from your `.env.example`.
+# Set up environment variables
+cp .env.example .env.local
 
-### 4. Run the Development Server
-```bash
+# Start development server
 npm run dev
 ```
-Open [http://localhost:3000](http://localhost:3000) in your browser to view the application.
 
----
+Open [http://localhost:3000](http://localhost:3000) in your browser.
 
-## ⚙️ Environment Variables
+## Tech Stack
 
-Add the following to your local `.env.local` file:
+| Layer | Technology |
+|-------|-----------|
+| **Framework** | Next.js 16 (App Router) |
+| **Language** | TypeScript |
+| **Styling** | Tailwind CSS |
+| **BaaS** | InsForge (PostgreSQL, Auth, Storage) |
+| **AI** | Gemini 2.5 via OpenAI-compatible endpoint |
+| **State** | Zustand |
+| **Charts** | Recharts |
+| **E2E Tests** | Playwright |
+| **Unit Tests** | Vitest + Testing Library |
 
-```env
-NEXT_PUBLIC_INSFORGE_URL=https://your-project.insforge.app
-NEXT_PUBLIC_INSFORGE_ANON_KEY=your-insforge-anon-key
+## Documentation
 
-NEXT_PUBLIC_POSTHOG_KEY=your-posthog-key
-NEXT_PUBLIC_POSTHOG_HOST=https://eu.i.posthog.com
+```
+docs/
+├── project/
+│   ├── PROJECT_OVERVIEW.md    # Problem, solution, goals
+│   ├── FEATURE_LIST.md        # Every feature with status
+│   └── REQUIREMENTS.md        # Functional & non-functional reqs
+├── architecture/
+│   ├── SYSTEM_ARCHITECTURE.md  # System design with diagrams
+│   ├── DATABASE_DESIGN.md      # ERD, tables, indexes, RLS
+│   ├── API_ARCHITECTURE.md     # Route map and auth flow
+│   └── ARCHITECTURE_DECISIONS.md # ADRs
+├── development/
+│   ├── PROJECT_STRUCTURE.md    # File organization
+│   ├── TECH_STACK.md           # Technologies with versions
+│   ├── DEVELOPMENT_GUIDE.md    # Setup and workflow
+│   ├── CONFIGURATION.md        # Environment variables
+│   └── TROUBLESHOOTING.md      # Common issues and fixes
+├── testing/
+│   └── TEST_PLAN.md            # Test strategy
+└── deployment/
+    └── DEPLOYMENT.md           # Build and deploy
 
-# LLM Configurations
-OPENAI_API_KEY=your-openai-api-key
-# OR Gemini API Key if using Gemini OpenAI-compatible gateway:
-GEMINI_API_KEY=your-gemini-api-key
-
-# Job Search Credentials
-ADZUNA_APP_ID=your-adzuna-app-id
-ADZUNA_APP_KEY=your-adzuna-app-key
+ai/
+├── AI_CONTEXT.md               # Read this before coding
+├── AI_RULES.md                 # Coding conventions
+├── AI_WORKFLOW.md              # AI development process
+└── PROMPT_HISTORY.md           # Major prompts used
 ```
 
----
+## Development
 
-## 🧪 Testing
-
-The codebase includes comprehensive unit, integration, and E2E test coverage.
-
-### Run Unit & Integration Tests (Vitest)
 ```bash
-npm run test
+npm run dev          # Start dev server
+npm run build        # Production build
+npm test             # Run unit tests
+npm run test:e2e     # Run E2E tests
+npm run lint         # Run linter
 ```
 
-### Run End-to-End Tests (Playwright)
-```bash
-npx playwright test
+## Environment Variables
+
+See [CONFIGURATION.md](docs/development/CONFIGURATION.md) for a full reference.
+
+Key variables:
+- `NEXT_PUBLIC_INSFORGE_URL` — InsForge backend URL
+- `NEXT_PUBLIC_INSFORGE_ANON_KEY` — InsForge public key
+- `GEMINI_API_KEY` — Google Gemini API key (required for AI features)
+
+## Architecture
+
+```mermaid
+graph LR
+    subgraph Client
+        RC[React Components]
+    end
+    subgraph Server[Next.js Server]
+        API[API Routes]
+        SA[Server Actions]
+    end
+    subgraph BaaS
+        DB[(PostgreSQL)]
+        Auth[Auth]
+        STOR[Storage]
+    end
+    subgraph External
+        JS[9 Job Sources]
+        AI[Gemini API]
+    end
+    RC --> API
+    RC --> SA
+    API --> BaaS
+    API --> JS
+    API --> AI
+    SA --> BaaS
 ```
 
----
+## License
 
-## 📁 Folder Structure
-
-```
-/
-├── app/                  # Next.js pages, layouts, and API routes
-├── components/           # Reusable UI, animations, and layout modules
-├── hooks/                # Custom React hooks (sound, swipe, keyboard, etc.)
-├── lib/                  # Initialization helpers, utils, and clients
-├── migrations/           # Database schema migrations
-├── store/                # Redux state configuration
-├── __tests__/            # Vitest unit test suites
-└── e2e/                  # Playwright end-to-end test cases
-```
+[MIT](LICENSE)

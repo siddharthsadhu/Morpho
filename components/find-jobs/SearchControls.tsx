@@ -36,7 +36,7 @@ export function SearchControls({ onSearch, isSearching, successMessage }: Props)
       className="rounded-2xl border border-border bg-surface p-6 shadow-card"
     >
       <form onSubmit={handleSubmit}>
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-[1fr_1fr_auto]">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-[1fr_auto]">
           <div className="flex flex-col gap-1.5">
             <label className="text-xs font-medium uppercase tracking-wide text-text-secondary">Job Title</label>
             <div className="relative">
@@ -59,10 +59,11 @@ export function SearchControls({ onSearch, isSearching, successMessage }: Props)
                     initial={{ opacity: 0, y: -5 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -5 }}
-                    className="absolute left-0 right-0 top-full z-20 mt-1 overflow-hidden rounded-lg border border-border bg-surface shadow-lg"
+                    className="absolute left-0 right-0 bottom-full z-50 mb-1 overflow-hidden rounded-lg border border-border bg-surface shadow-xl"
                   >
                     <div className="flex items-center justify-between border-b border-border px-3 py-2">
                       <span className="text-xs font-medium text-text-muted">Recent Searches</span>
+                      <span className="text-[10px] text-text-muted">↑ opens above</span>
                       <button
                         type="button"
                         onClick={clearSearchHistory}
@@ -81,7 +82,7 @@ export function SearchControls({ onSearch, isSearching, successMessage }: Props)
                           if (parts[1]) setLocation(parts[1]);
                           setShowHistory(false);
                         }}
-                        className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm text-text-primary hover:bg-surface-secondary"
+                        className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm text-text-primary hover:bg-surface-secondary relative z-50"
                       >
                         <Clock className="h-3.5 w-3.5 flex-shrink-0 text-text-muted" />
                         <span className="truncate">{item.query}</span>
@@ -93,26 +94,13 @@ export function SearchControls({ onSearch, isSearching, successMessage }: Props)
             </div>
           </div>
 
-          <div className="flex flex-col gap-1.5">
-            <label className="text-xs font-medium uppercase tracking-wide text-text-secondary">Location</label>
-            <motion.input
-              whileFocus={{ scale: 1.01 }}
-              type="text"
-              name="location"
-              value={location}
-              onChange={(e) => setLocation(e.target.value)}
-              placeholder="Remote, New York..."
-              className="w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm text-text-primary placeholder:text-text-muted focus:outline-none focus:ring-1 focus:ring-accent focus:border-accent"
-            />
-          </div>
-
           <div className="flex items-end">
             <motion.button
               whileHover={{ scale: 1.05, y: -2 }}
               whileTap={{ scale: 0.95 }}
               type="submit"
               disabled={isSearching || !jobTitle.trim()}
-              className="flex items-center gap-2 rounded-lg bg-accent px-4 py-2 text-sm font-medium text-accent-foreground transition-opacity hover:opacity-90 disabled:opacity-60"
+              className="flex items-center gap-2 rounded-lg bg-gradient-to-br from-accent to-accent-dark px-4 py-2 text-sm font-medium text-accent-foreground shadow-[0_4px_12px_rgba(124,92,252,0.2)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_6px_18px_rgba(124,92,252,0.3)] active:translate-y-0 disabled:opacity-60 disabled:cursor-not-allowed disabled:hover:translate-y-0"
             >
               {isSearching ? <Loader2 className="h-4 w-4 animate-spin" /> : <Search className="h-4 w-4" />}
               Find Jobs

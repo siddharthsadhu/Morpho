@@ -55,7 +55,7 @@ export function ResearchCompanyButton({ jobId }: Props) {
         type="button"
         disabled={isPending}
         onClick={handleClick}
-        className="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg bg-accent px-4 py-2 text-sm font-medium text-accent-foreground transition-opacity hover:opacity-90 disabled:opacity-60"
+        className="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg bg-gradient-to-br from-accent to-accent-dark px-4 py-2 text-sm font-medium text-accent-foreground ring-1 ring-accent/30 shadow-[0_4px_12px_rgba(124,92,252,0.25)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_6px_18px_rgba(124,92,252,0.35)] active:translate-y-0 active:shadow-[0_2px_8px_rgba(124,92,252,0.15)] disabled:opacity-60 disabled:cursor-not-allowed"
       >
         <Search className="h-4 w-4" />
         {isPending ? "Researching..." : "Research Company"}

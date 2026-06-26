@@ -1,11 +1,7 @@
 import { PostHogIdentify } from "@/components/analytics/PostHogIdentify";
 import { StatsBar } from "@/components/dashboard/StatsBar";
 import { RecentActivity } from "@/components/dashboard/RecentActivity";
-import {
-  CompanyResearchChart,
-  JobsOverTimeChart,
-  MatchDistributionChart,
-} from "@/components/dashboard/AnalyticsCharts";
+import dynamic from "next/dynamic";
 import { ProfileAttentionBanner } from "@/components/profile/ProfileAttentionBanner";
 import { Navbar } from "@/components/layout/Navbar";
 import { requireUser } from "@/lib/auth";
@@ -13,6 +9,11 @@ import { createInsforgeServer } from "@/lib/insforge-server";
 import { calculateCompletion } from "@/lib/profile-utils";
 import { formatDate } from "@/lib/utils";
 import type { Profile } from "@/types";
+
+const CompanyResearchChart = dynamic(() => import("@/components/dashboard/AnalyticsCharts").then((m) => ({ default: m.CompanyResearchChart })));
+const JobsOverTimeChart = dynamic(() => import("@/components/dashboard/AnalyticsCharts").then((m) => ({ default: m.JobsOverTimeChart })));
+const MatchDistributionChart = dynamic(() => import("@/components/dashboard/AnalyticsCharts").then((m) => ({ default: m.MatchDistributionChart })));
+const ApplicationFunnelChart = dynamic(() => import("@/components/dashboard/AnalyticsCharts").then((m) => ({ default: m.ApplicationFunnelChart })));
 
 type JobStatsRow = {
   match_score: number | null;
@@ -45,7 +46,7 @@ export default async function DashboardPage() {
   weekAgo.setDate(weekAgo.getDate() - 7);
   weekAgo.setHours(0, 0, 0, 0);
 
-  const [{ data: profile }, { data: jobRows }, { data: agentRuns }, { data: researchedJobs }] =
+  const [{ data: profile }, { data: jobRows }, { data: agentRuns }, { data: researchedJobs }, { data: applicationRows }] =
     await Promise.all([
       insforge.database
         .from("profiles")
@@ -73,6 +74,11 @@ export default async function DashboardPage() {
         .order("found_at", { ascending: false })
         .limit(10)
         .returns<ResearchedJobRow[]>(),
+      insforge.database
+        .from("applications")
+        .select("status")
+        .eq("user_id", user.id)
+        .returns<{ status: string }[]>(),
     ]);
 
   // Stats
@@ -84,6 +90,23 @@ export default async function DashboardPage() {
       : 0;
   const companiesResearched = jobs.filter((j) => j.company_research !== null).length;
   const jobsThisWeek = jobs.filter((j) => new Date(j.found_at) >= weekAgo).length;
+
+  // Application stats
+  const apps = applicationRows ?? [];
+  const totalApplications = apps.length;
+  const interviewCount = apps.filter((a) => a.status === "interview").length;
+  const offerCount = apps.filter((a) => a.status === "offer").length;
+  const rejectedCount = apps.filter((a) => a.status === "rejected").length;
+  const conversionRate = totalApplications > 0
+    ? Math.round((offerCount / totalApplications) * 100)
+    : 0;
+
+  const appFunnelData = [
+    { stage: "Applied", count: totalApplications, fill: "var(--color-accent)" },
+    { stage: "Interview", count: interviewCount, fill: "var(--color-info)" },
+    { stage: "Offer", count: offerCount, fill: "var(--color-success)" },
+    { stage: "Rejected", count: rejectedCount, fill: "var(--color-error)" },
+  ];
 
   // Recent activity — merge agent_runs + researched jobs, sort by time, take top 10
   type ActivityItem = {
@@ -194,6 +217,10 @@ export default async function DashboardPage() {
           avgMatchRate={avgMatchRate}
           companiesResearched={companiesResearched}
           jobsThisWeek={jobsThisWeek}
+          totalApplications={totalApplications}
+          conversionRate={conversionRate}
+          interviewCount={interviewCount}
+          offerCount={offerCount}
         />
 
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
@@ -204,6 +231,10 @@ export default async function DashboardPage() {
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
           <JobsOverTimeChart data={jobsOverTimeData} />
           <MatchDistributionChart data={matchDistributionData} />
+        </div>
+
+        <div className="">
+          <ApplicationFunnelChart data={appFunnelData} />
         </div>
       </main>
     </>

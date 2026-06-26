@@ -44,9 +44,21 @@ export function NotificationCenter() {
   }, []);
 
   useEffect(() => {
-    fetchNotifications();
-    const interval = setInterval(fetchNotifications, 30000);
-    return () => clearInterval(interval);
+    let cancelled = false;
+    
+    const load = async () => {
+      await fetchNotifications();
+    };
+    
+    load();
+    const interval = setInterval(() => {
+      if (!cancelled) load();
+    }, 30000);
+    
+    return () => {
+      cancelled = true;
+      clearInterval(interval);
+    };
   }, [fetchNotifications]);
 
   const markAllRead = async () => {
@@ -63,22 +75,32 @@ export function NotificationCenter() {
     }
   };
 
-  const markRead = async (id: string) => {
+
+
+  const dismissNotification = async (id: string) => {
     try {
-      await fetch("/api/notifications", {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ id }),
+      const res = await fetch(`/api/notifications?id=${encodeURIComponent(id)}`, {
+        method: "DELETE",
       });
-      setNotifications((prev) => prev.map((n) => (n.id === id ? { ...n, is_read: true } : n)));
-      setUnreadCount((prev) => Math.max(0, prev - 1));
+      const json = await res.json();
+      if (json.success) {
+        setNotifications((prev) => {
+          const dismissed = prev.find((n) => n.id === id);
+          if (dismissed && !dismissed.is_read) {
+            setUnreadCount((c) => Math.max(0, c - 1));
+          }
+          return prev.filter((n) => n.id !== id);
+        });
+      }
     } catch (error) {
-      console.error("Failed to mark read:", error);
+      console.error("Failed to dismiss notification:", error);
     }
   };
 
   const timeAgo = (date: string) => {
-    const seconds = Math.floor((Date.now() - new Date(date).getTime()) / 1000);
+    // eslint-disable-next-line react-hooks/purity
+    const now = Date.now();
+    const seconds = Math.floor((now - new Date(date).getTime()) / 1000);
     if (seconds < 60) return "just now";
     const minutes = Math.floor(seconds / 60);
     if (minutes < 60) return `${minutes}m ago`;
@@ -178,7 +200,7 @@ export function NotificationCenter() {
                               {notification.title}
                             </p>
                             <button
-                              onClick={() => markRead(notification.id)}
+                              onClick={() => dismissNotification(notification.id)}
                               className="flex-shrink-0 rounded p-0.5 text-text-muted hover:text-text-primary"
                             >
                               <X className="h-3 w-3" />

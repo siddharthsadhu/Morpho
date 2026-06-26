@@ -12,7 +12,7 @@ export function CTASection() {
     <section className="px-4 pb-6 sm:px-6 sm:pb-8 lg:px-8">
       <div
         ref={ref}
-        className="landing-panel landing-hero-glow relative mx-auto max-w-[1440px] overflow-hidden px-6 py-16 text-center sm:px-10 sm:py-20 lg:px-16 lg:py-24"
+        className="landing-panel landing-hero-glow relative mx-auto max-w-[1440px] overflow-hidden px-6 py-12 text-center sm:px-8 sm:py-16 lg:px-14 lg:py-20"
       >
         <motion.div
           className="pointer-events-none absolute -left-24 -top-24 h-72 w-72 rounded-full opacity-10 blur-3xl"
@@ -32,7 +32,7 @@ export function CTASection() {
             initial={{ opacity: 0, y: 30 }}
             animate={isInView ? { opacity: 1, y: 0 } : {}}
             transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-            className="text-[clamp(1.8rem,3.5vw,2.8rem)] font-semibold leading-[1.05] tracking-[-0.035em] text-text-slate"
+            className="text-[clamp(1.5rem,3vw,2.2rem)] font-semibold leading-[1.05] tracking-[-0.035em] text-text-slate"
           >
             Your next job search can feel a lot less overwhelming
           </motion.h2>
@@ -41,7 +41,7 @@ export function CTASection() {
             initial={{ opacity: 0, y: 20 }}
             animate={isInView ? { opacity: 1, y: 0 } : {}}
             transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1], delay: 0.15 }}
-            className="mx-auto mt-5 max-w-2xl text-base leading-6 text-text-secondary sm:text-lg"
+            className="mx-auto mt-4 max-w-2xl text-sm leading-6 text-text-secondary sm:text-base"
           >
             Set up your profile, upload your resume, and start finding matches in minutes.
           </motion.p>
@@ -50,7 +50,7 @@ export function CTASection() {
             initial={{ opacity: 0, y: 20 }}
             animate={isInView ? { opacity: 1, y: 0 } : {}}
             transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1], delay: 0.3 }}
-            className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row"
+            className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row"
           >
             <motion.div
               whileHover={{ scale: 1.04, y: -2 }}
@@ -58,15 +58,13 @@ export function CTASection() {
               transition={{ type: "spring", stiffness: 400, damping: 15 }}
             >
               <Link href="/login" className="landing-button-primary group relative overflow-hidden">
-                <span className="relative z-10 flex items-center">
+                <span className="relative z-10 flex items-center text-sm">
                   Get Started
                   <motion.span
                     className="ml-2 inline-block"
                     animate={{ x: [0, 4, 0] }}
                     transition={{ duration: 1.5, repeat: Infinity, ease: "easeInOut" }}
-                  >
-                    →
-                  </motion.span>
+                  >→</motion.span>
                 </span>
                 <motion.span
                   className="absolute inset-0 bg-gradient-to-r from-accent-dark to-accent opacity-0 group-hover:opacity-100"
@@ -80,7 +78,7 @@ export function CTASection() {
               transition={{ type: "spring", stiffness: 400, damping: 15 }}
             >
               <Link href="/login" className="landing-button-secondary group">
-                <span className="relative z-10">Find Your First Match</span>
+                <span className="relative z-10 text-sm">Find Your First Match</span>
                 <motion.span
                   className="absolute inset-0 bg-surface-secondary opacity-0 group-hover:opacity-100"
                   transition={{ duration: 0.3 }}

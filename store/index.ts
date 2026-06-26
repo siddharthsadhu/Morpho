@@ -75,7 +75,7 @@ export const useStore = create<AppState>()(
       toasts: [],
       addToast: (toast) =>
         set((state) => ({
-          toasts: [...state.toasts, { ...toast, id: crypto.randomUUID() }],
+          toasts: [...state.toasts, { ...toast, id: typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : `toast-${Date.now()}-${Math.random().toString(36).slice(2, 9)}` }],
         })),
       removeToast: (id) =>
         set((state) => ({

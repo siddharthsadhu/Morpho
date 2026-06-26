@@ -1,21 +1,13 @@
 "use client";
 
-import { useEffect, useState, useCallback, useRef } from "react";
+import { useEffect, useState, useCallback } from "react";
 import { motion, useMotionValue, useSpring } from "motion/react";
 
 type CursorState = "default" | "button" | "link" | "text" | "loading" | "hidden";
 
-interface TrailParticle {
-  id: number;
-  x: number;
-  y: number;
-  opacity: number;
-}
-
 export function CustomCursor() {
   const [cursorState, setCursorState] = useState<CursorState>("default");
   const [isClicking, setIsClicking] = useState(false);
-  const [trail, setTrail] = useState<TrailParticle[]>([]);
   const [isTouchDevice, setIsTouchDevice] = useState(false);
 
   const cursorX = useMotionValue(-100);
@@ -24,10 +16,6 @@ export function CustomCursor() {
   const springConfig = { damping: 25, stiffness: 300 };
   const cursorXSpring = useSpring(cursorX, springConfig);
   const cursorYSpring = useSpring(cursorY, springConfig);
-
-  // Ref to avoid effect re-running on every cursorState change
-  const cursorStateRef = useRef(cursorState);
-  cursorStateRef.current = cursorState;
 
   const getCursorState = useCallback(
     (target: HTMLElement | null): CursorState => {
@@ -51,7 +39,7 @@ export function CustomCursor() {
         tag === "TEXTAREA" ||
         tag === "SELECT" ||
         target.closest("input, textarea, select") ||
-        target.getAttribute("contenteditable")
+        target.isContentEditable
       ) {
         return "text";
       }
@@ -60,6 +48,7 @@ export function CustomCursor() {
     [],
   );
 
+  // Mount once — set up event listeners and hide the native cursor
   useEffect(() => {
     const checkTouch = () => {
       setIsTouchDevice(
@@ -67,10 +56,6 @@ export function CustomCursor() {
       );
     };
     checkTouch();
-
-    let particleId = 0;
-    let trailInterval: ReturnType<typeof setInterval>;
-    let fadeInterval: ReturnType<typeof setInterval>;
 
     const moveCursor = (e: MouseEvent) => {
       cursorX.set(e.clientX);
@@ -88,28 +73,6 @@ export function CustomCursor() {
     const handleMouseLeave = () => setCursorState("hidden");
     const handleMouseEnter = () => setCursorState("default");
 
-    trailInterval = setInterval(() => {
-      const x = cursorX.get();
-      const y = cursorY.get();
-      if (x > 0 && y > 0 && cursorStateRef.current !== "hidden") {
-        setTrail((prev) => {
-          const next = [
-            ...prev,
-            { id: particleId++, x, y, opacity: 0.5 },
-          ].slice(-6);
-          return next;
-        });
-      }
-    }, 80);
-
-    fadeInterval = setInterval(() => {
-      setTrail((prev) =>
-        prev
-          .map((p) => ({ ...p, opacity: p.opacity - 0.1 }))
-          .filter((p) => p.opacity > 0),
-      );
-    }, 80);
-
     document.body.style.cursor = "none";
 
     window.addEventListener("mousemove", moveCursor);
@@ -120,8 +83,6 @@ export function CustomCursor() {
     document.addEventListener("mouseenter", handleMouseEnter);
 
     return () => {
-      clearInterval(trailInterval);
-      clearInterval(fadeInterval);
       document.body.style.cursor = "";
       window.removeEventListener("mousemove", moveCursor);
       window.removeEventListener("mousedown", handleMouseDown);
@@ -130,7 +91,9 @@ export function CustomCursor() {
       document.removeEventListener("mouseleave", handleMouseLeave);
       document.removeEventListener("mouseenter", handleMouseEnter);
     };
-  }, [cursorX, cursorY, getCursorState]);
+    // Intentionally run once on mount
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   if (isTouchDevice) return null;
 
@@ -149,22 +112,6 @@ export function CustomCursor() {
           cursor: none !important;
         }
       `}</style>
-
-      {trail.map((particle) => (
-        <motion.div
-          key={particle.id}
-          className="pointer-events-none fixed z-[9998] h-1.5 w-1.5 rounded-full"
-          style={{
-            left: particle.x,
-            top: particle.y,
-            opacity: particle.opacity,
-            background:
-              cursorState === "button" || cursorState === "link"
-                ? "var(--color-accent)"
-                : "var(--color-text-muted)",
-          }}
-        />
-      ))}
 
       <motion.div
         className="pointer-events-none fixed left-0 top-0 z-[9999] hidden md:block"

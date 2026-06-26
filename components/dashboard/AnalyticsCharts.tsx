@@ -112,6 +112,63 @@ export function JobsOverTimeChart({ data }: { data: DayCount[] }) {
   );
 }
 
+type AppFunnelBucket = { stage: string; count: number; fill: string };
+
+export function ApplicationFunnelChart({ data }: { data: AppFunnelBucket[] }) {
+  const empty = data.every((d) => d.count === 0);
+  const maxCount = Math.max(...data.map((d) => d.count), 1);
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 20 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true }}
+      transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
+      className="rounded-2xl border border-border bg-surface p-6 shadow-card"
+    >
+      <motion.h2
+        initial={{ opacity: 0, x: -10 }}
+        whileInView={{ opacity: 1, x: 0 }}
+        viewport={{ once: true }}
+        className="text-base font-semibold leading-6 text-text-primary"
+      >
+        Application Funnel
+      </motion.h2>
+      <div className="mt-6 space-y-3">
+        {empty ? (
+          <div className="flex h-[200px] items-center justify-center">
+            <p className="text-sm text-text-muted">No applications yet — track your first application</p>
+          </div>
+        ) : (
+          data.map((item, i) => (
+            <motion.div
+              key={item.stage}
+              initial={{ opacity: 0, x: -20 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              viewport={{ once: true }}
+              transition={{ delay: i * 0.1 }}
+            >
+              <div className="flex items-center justify-between text-sm mb-1">
+                <span className="font-medium text-text-primary">{item.stage}</span>
+                <span className="text-text-secondary">{item.count}</span>
+              </div>
+              <motion.div className="h-3 rounded-full overflow-hidden bg-surface-secondary">
+                <motion.div
+                  initial={{ width: 0 }}
+                  whileInView={{ width: `${(item.count / maxCount) * 100}%` }}
+                  viewport={{ once: true }}
+                  transition={{ duration: 0.6, delay: i * 0.1, ease: [0.16, 1, 0.3, 1] }}
+                  className="h-full rounded-full"
+                  style={{ background: item.fill }}
+                />
+              </motion.div>
+            </motion.div>
+          ))
+        )}
+      </div>
+    </motion.div>
+  );
+}
+
 export function MatchDistributionChart({ data }: { data: MatchBucket[] }) {
   const empty = data.every((d) => d.count === 0);
   return (

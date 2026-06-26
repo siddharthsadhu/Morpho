@@ -1,11 +1,12 @@
 /**
- * Extract work mode (remote / onsite / hybrid) from a job's location and title.
+ * Extract work mode (remote / onsite / hybrid) from a job's location, title and description.
  */
 export function extractWorkMode(
   location: string | null,
   title: string | null,
+  description?: string | null,
 ): "remote" | "onsite" | "hybrid" {
-  const text = [location ?? "", title ?? ""]
+  const text = [location ?? "", title ?? "", description ?? ""]
     .join(" ")
     .toLowerCase();
 
@@ -37,7 +38,7 @@ export function extractLevel(
 
   // Senior-level indicators
   if (
-    /\b(senior|sr\.?|lead|staff|principal|architect|head|director|vp|vice president|chief|manager|manager|supervisor)\b/i.test(
+    /\b(senior|sr\.?|lead|staff|principal|architect|head|director|vp|vice president|chief|manager|supervisor)\b/i.test(
       normalized,
     )
   ) {

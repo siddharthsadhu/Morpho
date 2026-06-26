@@ -279,12 +279,12 @@ async function collectBrowserResearch(
 
   const apiKey = process.env.BROWSERBASE_API_KEY;
   const projectId = process.env.BROWSERBASE_PROJECT_ID;
-  const openaiKey = process.env.OPENAI_API_KEY;
+  const openaiKey = process.env.GEMINI_API_KEY;
 
   if (!apiKey || !projectId || !openaiKey) {
     await log(
       logger,
-      "Browser research skipped because Browserbase or OpenAI browser credentials are not configured.",
+      "Browser research skipped because Browserbase or Gemini browser credentials are not configured.",
       "warning",
     );
     return emptyResearch;
@@ -469,7 +469,10 @@ async function synthesizeDossier(
   profile: ResearchProfile,
   browserResearch: BrowserResearch,
 ): Promise<CompanyResearchDossier> {
-  const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY! });
+  const openai = new OpenAI({
+    apiKey: process.env.GEMINI_API_KEY!,
+    baseURL: "https://generativelanguage.googleapis.com/v1beta/openai/",
+  });
 
   const systemPrompt = `You are a sharp career strategist preparing a candidate to apply for a specific role. You are given (a) research collected from the company's own website, (b) the job posting, and (c) the candidate's profile. Produce a concise, concrete briefing that gives this specific candidate an edge for this specific role.
 
@@ -509,67 +512,91 @@ Experience: ${profile.years_experience ?? "Unknown"} years, level ${profile.expe
 Skills: ${profile.skills.join(", ") || "None saved"}
 Work history: ${getWorkHistory(profile.work_experience)}`;
 
-  const response = await openai.chat.completions.create({
-    model: "gpt-4o",
-    response_format: { type: "json_object" },
-    temperature: 0.4,
-    max_tokens: 1200,
-    messages: [
-      { role: "system", content: systemPrompt },
-      { role: "user", content: userPrompt },
-    ],
-  });
+  // Retry with exponential backoff for rate limits
+  let lastError: Error | null = null;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    try {
+      if (attempt > 0) {
+        const delay = Math.min(1000 * Math.pow(2, attempt), 8000);
+        await new Promise((resolve) => setTimeout(resolve, delay));
+      }
 
-  const raw = response.choices[0].message.content;
-  if (!raw) {
-    return buildFallbackDossier(job, profile);
-  }
+      const response = await openai.chat.completions.create({
+        model: "gemini-2.5-flash",
+        response_format: { type: "json_object" },
+        temperature: 0.4,
+        max_tokens: 1200,
+        messages: [
+          { role: "system", content: systemPrompt },
+          { role: "user", content: userPrompt },
+        ],
+      });
 
-  try {
-    const parsed: unknown = JSON.parse(raw);
-    const result = dossierSchema.safeParse(parsed);
+      const raw = response.choices[0].message.content;
+      if (!raw) {
+        throw new Error("Empty response from AI");
+      }
 
-    if (!result.success) {
-      console.error("[agent/research] dossier validation failed", result.error);
+      const parsed: unknown = JSON.parse(raw);
+      const result = dossierSchema.safeParse(parsed);
+
+      if (!result.success) {
+        console.error("[agent/research] dossier validation failed", result.error);
+        return buildFallbackDossier(job, profile);
+      }
+
+      const fallback = buildFallbackDossier(job, profile);
+
+      return {
+        companyOverview: result.data.companyOverview,
+        techStack:
+          result.data.techStack.length > 0
+            ? result.data.techStack
+            : fallback.techStack,
+        culture:
+          result.data.culture.length > 0 ? result.data.culture : fallback.culture,
+        whyThisRole: result.data.whyThisRole,
+        yourEdge:
+          result.data.yourEdge.length > 0
+            ? result.data.yourEdge
+            : fallback.yourEdge,
+        gapsToAddress:
+          result.data.gapsToAddress.length > 0
+            ? result.data.gapsToAddress
+            : fallback.gapsToAddress,
+        smartQuestions:
+          result.data.smartQuestions.length > 0
+            ? result.data.smartQuestions
+            : fallback.smartQuestions,
+        interviewPrep:
+          result.data.interviewPrep.length > 0
+            ? result.data.interviewPrep
+            : fallback.interviewPrep,
+        sources:
+          result.data.sources.length > 0
+            ? result.data.sources
+            : browserResearch.sources,
+      };
+    } catch (error) {
+      lastError = error instanceof Error ? error : new Error(String(error));
+      const isRetryable =
+        lastError.message.includes("429") ||
+        lastError.message.includes("Too Many Requests") ||
+        lastError.message.includes("rate_limit") ||
+        lastError.message.includes("timeout") ||
+        lastError.message.includes("5");
+      if (isRetryable && attempt < 2) {
+        console.warn(
+          `[agent/research] AI call failed (attempt ${attempt + 1}/3), retrying...`,
+        );
+        continue;
+      }
+      console.error("[agent/research] AI call failed after retries, using fallback", lastError);
       return buildFallbackDossier(job, profile);
     }
-
-    const fallback = buildFallbackDossier(job, profile);
-
-    return {
-      companyOverview: result.data.companyOverview,
-      techStack:
-        result.data.techStack.length > 0
-          ? result.data.techStack
-          : fallback.techStack,
-      culture:
-        result.data.culture.length > 0 ? result.data.culture : fallback.culture,
-      whyThisRole: result.data.whyThisRole,
-      yourEdge:
-        result.data.yourEdge.length > 0
-          ? result.data.yourEdge
-          : fallback.yourEdge,
-      gapsToAddress:
-        result.data.gapsToAddress.length > 0
-          ? result.data.gapsToAddress
-          : fallback.gapsToAddress,
-      smartQuestions:
-        result.data.smartQuestions.length > 0
-          ? result.data.smartQuestions
-          : fallback.smartQuestions,
-      interviewPrep:
-        result.data.interviewPrep.length > 0
-          ? result.data.interviewPrep
-          : fallback.interviewPrep,
-      sources:
-        result.data.sources.length > 0
-          ? result.data.sources
-          : browserResearch.sources,
-    };
-  } catch (error) {
-    console.error("[agent/research] dossier JSON parse failed", error);
-    return buildFallbackDossier(job, profile);
   }
+
+  return buildFallbackDossier(job, profile);
 }
 
 export async function researchCompany({
@@ -578,10 +605,10 @@ export async function researchCompany({
   log: logger,
 }: ResearchInput): Promise<ResearchResult> {
   try {
-    if (!process.env.OPENAI_API_KEY) {
+    if (!process.env.GEMINI_API_KEY) {
       return {
         success: false,
-        error: "OpenAI is not configured for company research.",
+        error: "Gemini is not configured for company research.",
       };
     }
 

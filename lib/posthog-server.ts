@@ -87,7 +87,7 @@ export async function trackPostHogEvent(
   }
 
   try {
-    posthog.capture({
+    await posthog.capture({
       distinctId: input.properties.userId,
       event: input.event,
       properties: input.properties,

@@ -1,17 +1,17 @@
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
-import { CustomCursor } from "@/components/layout/CustomCursor";
-import { CommandPalette } from "@/components/ui/CommandPalette";
-import { ToastProvider } from "@/components/ui/Toast";
-import { BottomNav } from "@/components/mobile/BottomNav";
-import { ScrollProgressBar } from "@/components/animations/ScrollProgressBar";
+import dynamic from "next/dynamic";
 import { Providers } from "./providers";
 import "./globals.css";
 
-const inter = Inter({
-  variable: "--font-sans",
-  subsets: ["latin"],
-});
+const CustomCursor = dynamic(() => import("@/components/layout/CustomCursor").then((m) => ({ default: m.CustomCursor })));
+
+const CommandPalette = dynamic(() => import("@/components/ui/CommandPalette").then((m) => ({ default: m.CommandPalette })));
+
+const ToastProvider = dynamic(() => import("@/components/ui/Toast").then((m) => ({ default: m.ToastProvider })));
+
+const BottomNav = dynamic(() => import("@/components/mobile/BottomNav").then((m) => ({ default: m.BottomNav })));
+
+const ScrollProgressBar = dynamic(() => import("@/components/animations/ScrollProgressBar").then((m) => ({ default: m.ScrollProgressBar })));
 
 export const metadata: Metadata = {
   title: "Morpho",
@@ -31,7 +31,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${inter.variable} h-full antialiased`}>
+      <html lang="en" className="h-full antialiased" suppressHydrationWarning>
       <body className="flex min-h-full flex-col bg-background">
         <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[99999] focus:rounded-lg focus:bg-surface focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-accent focus:shadow-card focus:outline-none focus:ring-2 focus:ring-accent">
           Skip to main content
